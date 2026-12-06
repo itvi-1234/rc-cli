@@ -3,8 +3,8 @@ extensions:
   repository: https://github.com/runtimeconditions/extensions.git
   commit: dd96ddaebb0d29d882212d6ccc10c130f3ff2ddf
 goProfiler:
-  version: v0.9.0
-  commit: 324969e718e6fdaf3ebe3ca40e3beb4b735cd587
+  version: v0.9.1
+  commit: f141e75b6576616dae308123fb553c3c42bf7b40
   protocol: go-profiler-argv/v1
   coreSchema:
     version: 0.4.0
@@ -13,18 +13,18 @@ goProfiler:
     sha256: 96d430c7936fcf7334aa9613f63bb306592e07cf56fe4154af57933d2c1480e6
   platforms:
     darwin/amd64:
-      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.0/go-rc-profiler_v0.9.0_darwin_amd64.tar.gz
-      archiveSHA256: 7ed3f88a7dbc282586507e2a31c7954fdb4113d15880be8a510b6928e5113716
-      executableSHA256: ca0a79e52ea5af98eecdf6030bef2b011f6ddd9fdd534aed8bbe8db1ff50dfa5
+      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.1/go-rc-profiler_v0.9.1_darwin_amd64.tar.gz
+      archiveSHA256: 12ee5b3c0c998d01edcf7d8d1ecc235161811f1f16ed143c8c975aa83c138ecc
+      executableSHA256: 70d14bf932663c97d043c6803e144337d0289c31ff3a9596527323cdc64a83e8
     darwin/arm64:
-      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.0/go-rc-profiler_v0.9.0_darwin_arm64.tar.gz
-      archiveSHA256: f968e527edb7bd7ce42aacb57a0ce57b4cee01de3a5fa184ca0482e5cec05b6f
-      executableSHA256: e90d7271b56c5ef47c0fbb7dba243f040819eb6502a7e78ba7eb129a4771d326
+      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.1/go-rc-profiler_v0.9.1_darwin_arm64.tar.gz
+      archiveSHA256: 4d7db75d48e0ebc7a60f2c5b929380bd831821e5c679003e6ddd6e130856c275
+      executableSHA256: 0889918dd90795975f81f9058161ab8c239169c20dd89ccde327467a56ae255b
     linux/amd64:
-      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.0/go-rc-profiler_v0.9.0_linux_amd64.tar.gz
-      archiveSHA256: 60b2cdc54bdde168275768171e9282daef5a227448acc2d2a81137f5c20f900e
-      executableSHA256: 607e61789c6ef10e72a25523d8e6dab23eb93acc931d1d8da7322f60731e4e84
+      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.1/go-rc-profiler_v0.9.1_linux_amd64.tar.gz
+      archiveSHA256: 39c4a16ee9c8f7e19d0262de2d1db5da90ffb7516cce3e3ee80d8a5a196f3f66
+      executableSHA256: 793e49d747d1e313e622ca821196d709e054681c25053cb2bc3b08d5385455b3
     linux/arm64:
-      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.0/go-rc-profiler_v0.9.0_linux_arm64.tar.gz
-      archiveSHA256: 168aeb712340d5098b1e6d07bec3989775595ae1066e8e16173560c95228d657
-      executableSHA256: 074efd93fb52e32af867f1e0f2df5fe4d70011e335b323829c73b4c5131529f0
+      url: https://github.com/runtimeconditions/go-rc-profiler/releases/download/v0.9.1/go-rc-profiler_v0.9.1_linux_arm64.tar.gz
+      archiveSHA256: af041e6599a0b1ae42e9db153a46991ddd0502f8cbc55cc0735f2a4c3e088bfd
+      executableSHA256: 8259e18a187c0c41b02d9382a2698520442a80c3ef043f98b162c5d46ab7d70f
