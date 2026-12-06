@@ -179,8 +179,8 @@ Read descriptor directories from the installed package and explicit configuratio
 reject incompatible protocols, and show selected origin/version/path. Help/listing can inspect metadata only.
 Relative managed executable paths stay within their package root; user overrides are explicit absolute paths.
 User configuration describes the profiler environment, including an interpreter and argv prefix when needed.
-Python inspection must use the workload's intended binding environment; an isolated system CLI environment
-cannot assume access to its distributions. Resolve that backend requirement before shipping its add-on.
+Python inspection must use the workload's intended binding environment. The Python profiler (0.6.0 and later)
+runs in its own environment and reads the workload's: the one --python names, $VIRTUAL_ENV, or .venv or venv.
 Define optional packages rc-profiler-python/java/rust/node/ruby in the same OS channels as rc-cli.
 Add-ons declare their own compatible runtimes; SDK installation continues through pip, Maven, npm, etc.
 Initial CLI plugin commands list and inspect installations; package managers own installation and upgrades.
