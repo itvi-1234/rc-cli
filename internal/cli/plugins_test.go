@@ -287,7 +287,7 @@ func TestPythonAddOnThatIsNotInstalledSaysHowToGetIt(t *testing.T) {
 	runner := &fakeRunner{}
 	code, _, errOut := run(t, deps(runner, "node"), "profile", "python", "generate")
 	if code != 1 || strings.Count(errOut, "rc:") != 1 || !strings.Contains(errOut, "Python profiler is not installed") ||
-		!strings.Contains(errOut, "pip install runtimeconditions-profiler") || !strings.Contains(errOut, "RC_PYTHON_PROFILER") ||
+		!strings.Contains(errOut, "brew install runtimeconditions/tools/rc-profiler-python") || !strings.Contains(errOut, "RC_PYTHON_PROFILER") ||
 		strings.Contains(errOut, "Usage:") {
 		t.Fatalf("code=%d %q", code, errOut)
 	}
