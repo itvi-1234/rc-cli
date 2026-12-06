@@ -56,16 +56,16 @@ var Java = Language{
 	InstallHint: "download rc-profiler-java from https://github.com/runtimeconditions/java-rc-profiler/releases and put it on PATH",
 }
 
-// Python is the Python profiler, published to PyPI as runtimeconditions-profiler. It finds binding packages through the
-// metadata of the Python environment it is installed in, so it has to be installed in the workload's own environment,
-// not in an isolated one such as pipx makes. That environment's bin directory goes on PATH, or RC_PYTHON_PROFILER names
-// the script. Its console script starts the interpreter of that environment, so rc lists no runtime for it.
+// Python is the Python profiler, published to PyPI as runtimeconditions-profiler and as the Homebrew formula
+// rc-profiler-python. It can run in an environment of its own and reads the binding packages from the workload's
+// environment: the one its --python flag names, the active one ($VIRTUAL_ENV), or .venv or venv in the project.
+// Its console script starts the interpreter of its own environment, so rc lists no runtime for it.
 var Python = Language{
 	ID:          "python",
 	Display:     "Python",
 	Executables: []string{"runtimeconditions-python-profiler"},
 	OverrideEnv: "RC_PYTHON_PROFILER",
-	InstallHint: "pip install runtimeconditions-profiler in the workload's virtual environment, then put that environment's bin directory on PATH",
+	InstallHint: "brew install runtimeconditions/tools/rc-profiler-python, or pipx install runtimeconditions-profiler",
 }
 
 // Languages returns the optional languages rc supports.

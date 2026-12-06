@@ -9,10 +9,9 @@ not care which:
   (Fedora/RHEL). apt/dnf/yum need the [package source setup](../README.md#install) first.
 - **Java:** `brew install runtimeconditions/tools/rc-profiler-java`,
   `apt install rc-profiler-java`, or `dnf`/`yum install rc-profiler-java`.
-- **Python:** `pip install runtimeconditions-profiler` into the workload's own virtual
-  environment (it finds binding packages through that environment's metadata) and put the
-  environment's `bin` directory on `PATH`. Do not use `pipx`, which would give it an
-  environment of its own.
+- **Python:** `brew install runtimeconditions/tools/rc-profiler-python`, or
+  `pipx install runtimeconditions-profiler` or `uv tool install runtimeconditions-profiler`. It
+  reads the binding packages from the workload's virtual environment, not its own (see below).
 
 | Command | Purpose |
 | --- | --- |
@@ -36,5 +35,9 @@ The Java launcher chooses the JDK, not `rc`: `RC_JAVA_HOME`, then `JAVA_HOME`, t
 runtime bundled in its system package, then `java` on `PATH`. It needs JDK 17 or newer and
 says so when none is found.
 
-The Python profiler runs on the interpreter of the environment it is installed in (Python
-3.11 or newer), and sees the binding packages installed there.
+The Python profiler runs on the interpreter of its own environment (Python 3.11 or newer). It
+reads the binding packages from the workload's environment: the one `--python` names, the active
+virtual environment (`$VIRTUAL_ENV`), or `.venv` or `venv` in the project, in that order. It runs
+that interpreter once to read its module search path, so use it only on checkouts you trust, or
+pass `--python` yourself. `rc profile python verify-bindings --project DIR` prints which
+interpreter's packages it read.
