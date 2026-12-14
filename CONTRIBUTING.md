@@ -53,8 +53,8 @@ go mod verify
 CI runs these on Linux and macOS (amd64/arm64), then builds with `scripts/build.go`, relocates
 the staged executable and YAML resources, and runs the smoke harnesses (`scripts/ci-smoke.go`,
 `scripts/ci-bindings-smoke.py`) against `testdata/ci/` fixtures, including negative checks.
-CI builds with Go 1.26.5 and tests workload analysis with Go 1.25.0. Releases are tag-driven
-(`.github/workflows/release.yml`).
+CI builds with Go 1.26.5 and tests workload analysis with Go 1.25.0. Maintainers: releases are
+described in [RELEASING.md](RELEASING.md).
 
 ## Pull Requests
 
