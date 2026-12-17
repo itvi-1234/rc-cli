@@ -46,7 +46,7 @@ sudo dnf install rc-cli    # Fedora / RHEL
 Also:
 
 - Language profilers are separate add-ons. Go profiling is built into `rc`, so Go workloads
-  need nothing else. TypeScript, Java, and Python profilers install through their own
+  need nothing else. TypeScript, Java, Python, and Rust profilers install through their own
   channels; see [Language profilers](docs/language-profilers.md).
 - To build the CLI yourself, see [Build from source](docs/build-from-source.md).
 
@@ -89,6 +89,7 @@ go          built-in  v0.8.0
 typescript  missing
 java        missing
 python      missing
+rust        missing
 # --output yaml prints each missing add-on's install command:
 $ rc plugins list --output yaml
 ```
@@ -116,7 +117,7 @@ Every command has `--help` for its full flag list, e.g. `rc profile go generate 
 ## Documentation
 
 - [Generating a profile](docs/generating-profiles.md) — prerequisites, example workload, flags
-- [Language profilers](docs/language-profilers.md) — TypeScript, Java, Python add-ons
+- [Language profilers](docs/language-profilers.md) — TypeScript, Java, Python, Rust add-ons
 - [Binding commands](docs/bindings.md) — `rc bindings`, for extension authors
 - [Build from source](docs/build-from-source.md) — building and hacking on `rc` itself
 
@@ -130,7 +131,8 @@ Independently versioned repos around `rc-cli`. How each connects to the CLI:
   as a Go module, so Go profiling needs no separate install
 - [ts-rc-profiler](https://github.com/runtimeconditions/ts-rc-profiler),
   [java-rc-profiler](https://github.com/runtimeconditions/java-rc-profiler),
-  [python-rc-profiler](https://github.com/runtimeconditions/python-rc-profiler) — add-ons
+  [python-rc-profiler](https://github.com/runtimeconditions/python-rc-profiler),
+  [rust-rc-profiler](https://github.com/runtimeconditions/rust-rc-profiler) — add-ons
   that `rc` finds on `PATH` and runs via `rc profile <language> ...` (see
   [Language profilers](docs/language-profilers.md))
 - [rc-demos](https://github.com/runtimeconditions/rc-demos) — demos with committed profiles;

@@ -3,7 +3,7 @@
 `rc profile generate` and its prerequisites, in detail. For the one-step quickstart see the
 [README](../README.md#quickstart). 
 
-This page covers Go, the profiler built into `rc`; TypeScript, Java, and Python workloads use add-on profilers instead. See
+This page covers Go, the profiler built into `rc`; TypeScript, Java, Python, and Rust workloads use add-on profilers instead. See
 [Language profilers](language-profilers.md).
 
 `rc profile generate` reads the Go binding declarations in a workload and writes a validated

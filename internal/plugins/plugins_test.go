@@ -215,3 +215,53 @@ func TestPythonOverrideNamesAnAbsoluteExecutable(t *testing.T) {
 		t.Fatal("a relative override must be refused")
 	}
 }
+
+func TestRustIsFoundByItsExecutableAndNeedsNoRuntimeOnPath(t *testing.T) {
+	// The profiler is a native executable. It finds cargo itself (CARGO, then PATH) and reports when it cannot start it.
+	installed := map[string]string{"rc-profiler-rust": "/home/me/.cargo/bin/rc-profiler-rust"}
+	found, err := finder(installed, nil).Find(Rust)
+	if err != nil || found.Path != "/home/me/.cargo/bin/rc-profiler-rust" || found.Origin != "path" {
+		t.Fatalf("%+v %v", found, err)
+	}
+	if got := finder(installed, nil).MissingRuntime(Rust); got != "" {
+		t.Fatalf("Rust lists no runtime, got %q", got)
+	}
+	// Only the executable counts; the crate's own name is not one.
+	if _, err := finder(map[string]string{"runtimeconditions-rust-profiler": "/usr/bin/x"}, nil).Find(Rust); err == nil {
+		t.Fatal("found an add-on that is not rc-profiler-rust")
+	}
+}
+
+func TestRustMissingSaysHowToInstallIt(t *testing.T) {
+	_, err := finder(map[string]string{"cargo": "/usr/bin/cargo"}, nil).Find(Rust)
+	var missing NotInstalledError
+	if !errors.As(err, &missing) {
+		t.Fatalf("got %v", err)
+	}
+	for _, want := range []string{"Rust profiler is not installed", "rc-profiler-rust", "install it with: " + Rust.InstallHint, "RC_RUST_PROFILER"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("%q is missing from %q", want, err)
+		}
+	}
+}
+
+func TestRustOverrideNamesAnAbsoluteExecutable(t *testing.T) {
+	installed := map[string]string{"/opt/rust/rc-profiler-rust": "/opt/rust/rc-profiler-rust"}
+	found, err := finder(installed, map[string]string{Rust.OverrideEnv: "/opt/rust/rc-profiler-rust"}).Find(Rust)
+	if err != nil || found.Path != "/opt/rust/rc-profiler-rust" || found.Origin != "override" {
+		t.Fatalf("%+v %v", found, err)
+	}
+	if _, err := finder(installed, map[string]string{Rust.OverrideEnv: "rc-profiler-rust"}).Find(Rust); err == nil {
+		t.Fatal("a relative override must be refused")
+	}
+}
+
+func TestNewLanguagesAreAddedAtTheEnd(t *testing.T) {
+	var ids []string
+	for _, language := range Languages() {
+		ids = append(ids, language.ID)
+	}
+	if !slices.Equal(ids, []string{"typescript", "java", "python", "rust"}) {
+		t.Fatalf("languages %v", ids)
+	}
+}

@@ -12,22 +12,26 @@ not care which:
 - **Python:** `brew install runtimeconditions/tools/rc-profiler-python`, or
   `pipx install runtimeconditions-profiler` or `uv tool install runtimeconditions-profiler`. It
   reads the binding packages from the workload's virtual environment, not its own (see below).
+- **Rust:** `cargo install --locked --git https://github.com/runtimeconditions/rust-rc-profiler`
+  (Rust 1.100 or newer). It puts `rc-profiler-rust` in cargo's `bin` directory, usually
+  `~/.cargo/bin`, which must be on `PATH`.
 
 | Command | Purpose |
 | --- | --- |
 | `rc profile typescript <command> [flags]` | Run the installed TypeScript profiler. |
 | `rc profile java <command> [flags]` | Run the installed Java profiler. |
 | `rc profile python <command> [flags]` | Run the installed Python profiler. |
+| `rc profile rust <command> [flags]` | Run the installed Rust profiler. |
 | `rc plugins list [--output yaml]` | Show the Go profiler and each add-on's status, version, and path. |
 
-Everything after `typescript`, `java`, or `python` goes to the add-on unchanged, so it keeps
-its own flags (for example `--project` instead of `--dir`, and `--classpath` for Java). `rc`
-looks for `rc-profiler-typescript`, then `runtimeconditions-typescript-profiler`, or
-`rc-profiler-java`, or `runtimeconditions-python-profiler`, on `PATH`;
-`RC_TYPESCRIPT_PROFILER`, `RC_JAVA_PROFILER`, or `RC_PYTHON_PROFILER` can name an absolute
-path instead. It runs the add-on only if `--version --json` lists the core profile schema
-`rc` targets (0.4.0). The add-on's output and exit status pass through. When `rc`
-invokes an add-on, it sets `RC_COMMAND_PREFIX` in its environment (for example
+Everything after `typescript`, `java`, `python`, or `rust` goes to the add-on unchanged, so it
+keeps its own flags (for example `--project` instead of `--dir`, and `--classpath` for Java).
+`rc` looks for `rc-profiler-typescript`, then `runtimeconditions-typescript-profiler`, or
+`rc-profiler-java`, `runtimeconditions-python-profiler`, or `rc-profiler-rust`, on `PATH`;
+`RC_TYPESCRIPT_PROFILER`, `RC_JAVA_PROFILER`, `RC_PYTHON_PROFILER`, or `RC_RUST_PROFILER` can
+name an absolute path instead. It runs the add-on only if `--version --json` lists the core
+profile schema `rc` targets (0.4.0). The add-on's output and exit status pass through. When
+`rc` invokes an add-on, it sets `RC_COMMAND_PREFIX` in its environment (for example
 `rc profile typescript`), so the add-on's usage text and diagnostics can suggest
 commands the user can copy directly.
 
@@ -41,3 +45,11 @@ virtual environment (`$VIRTUAL_ENV`), or `.venv` or `venv` in the project, in th
 that interpreter once to read its module search path, so use it only on checkouts you trust, or
 pass `--python` yourself. `rc profile python verify-bindings --project DIR` prints which
 interpreter's packages it read.
+
+The Rust profiler runs `cargo metadata --locked` in the project to find the binding crates, so
+the project needs a Rust toolchain with cargo and an up-to-date `Cargo.lock`. It uses the cargo
+named by the `CARGO` environment variable, or `cargo` on `PATH`, and says so when it cannot start
+it. It does not build the project, but cargo reads the project's `.cargo/config.toml`, which can
+name programs for cargo to run, so use it only on checkouts you trust. cargo may also download
+the crates in `Cargo.lock`; set `CARGO_NET_OFFLINE=true` to stop that.
+`rc profile rust verify-bindings --project DIR` lists the binding crates it found.
