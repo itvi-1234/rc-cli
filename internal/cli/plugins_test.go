@@ -38,6 +38,8 @@ const javaVersion = `{"name":"runtimeconditions-java-profiler","version":"0.1.0"
 
 const pythonVersion = `{"name":"runtimeconditions-python-profiler","version":"0.5.0","coreSchemas":["0.4.0"]}`
 
+const rustVersion = `{"name":"rc-profiler-rust","version":"0.1.0","coreSchemas":["0.4.0"]}`
+
 func deps(runner process.Runner, installed ...string) Dependencies {
 	present := map[string]bool{}
 	for _, name := range installed {
@@ -161,30 +163,48 @@ func TestPluginsListReportsEveryStatus(t *testing.T) {
 		}
 		return document.Plugins
 	}
+	// byLanguage finds a row by its language, so a new language does not move the others.
+	byLanguage := func(rows []pluginRow, language string) pluginRow {
+		for _, row := range rows {
+			if row.Language == language {
+				return row
+			}
+		}
+		t.Fatalf("no row for %s in %+v", language, rows)
+		return pluginRow{}
+	}
 	packaged := read(deps(&fakeRunner{version: readyVersion}, "rc-profiler-typescript"))
 	if packaged[1].Status != "ready" {
 		t.Fatalf("an add-on with its own runtime is ready without node: %+v", packaged[1])
 	}
 	ready := read(deps(&fakeRunner{version: readyVersion}, "rc-profiler-typescript", "node"))
-	if len(ready) != 4 || ready[0].Language != "go" || ready[0].Status != "built-in" ||
+	if len(ready) != 5 || ready[0].Language != "go" || ready[0].Status != "built-in" ||
 		ready[1].Language != "typescript" || ready[1].Status != "ready" || ready[1].Version != "0.2.0" ||
 		ready[1].Path != "/usr/bin/rc-profiler-typescript" || ready[1].Origin != "path" ||
 		ready[2].Language != "java" || ready[2].Status != "missing" ||
-		ready[3].Language != "python" || ready[3].Status != "missing" {
+		ready[3].Language != "python" || ready[3].Status != "missing" ||
+		ready[4].Language != "rust" || ready[4].Status != "missing" || !strings.Contains(ready[4].Detail, "cargo install --locked --git") {
 		t.Fatalf("%+v", ready)
 	}
-	java := read(deps(&fakeRunner{version: javaVersion}, "rc-profiler-java"))
-	if java[2].Language != "java" || java[2].Status != "ready" || java[2].Version != "0.1.0" ||
-		java[2].Path != "/usr/bin/rc-profiler-java" || java[2].Origin != "path" {
-		t.Fatalf("a Java launcher on PATH is ready without java on PATH: %+v", java[2])
+	java := byLanguage(read(deps(&fakeRunner{version: javaVersion}, "rc-profiler-java")), "java")
+	if java.Status != "ready" || java.Version != "0.1.0" || java.Path != "/usr/bin/rc-profiler-java" || java.Origin != "path" {
+		t.Fatalf("a Java launcher on PATH is ready without java on PATH: %+v", java)
 	}
-	if incompatible := read(deps(&fakeRunner{version: `{"name":"x","version":"1","coreSchemas":["0.3.0"]}`}, "rc-profiler-java")); incompatible[2].Status != "incompatible" {
-		t.Fatalf("%+v", incompatible[2])
+	incompatible := byLanguage(read(deps(&fakeRunner{version: `{"name":"x","version":"1","coreSchemas":["0.3.0"]}`}, "rc-profiler-java")), "java")
+	if incompatible.Status != "incompatible" {
+		t.Fatalf("%+v", incompatible)
 	}
-	python := read(deps(&fakeRunner{version: pythonVersion}, "runtimeconditions-python-profiler"))
-	if python[3].Language != "python" || python[3].Status != "ready" || python[3].Version != "0.5.0" ||
-		python[3].Path != "/usr/bin/runtimeconditions-python-profiler" || python[3].Origin != "path" {
-		t.Fatalf("a Python profiler on PATH is ready without python on PATH: %+v", python[3])
+	python := byLanguage(read(deps(&fakeRunner{version: pythonVersion}, "runtimeconditions-python-profiler")), "python")
+	if python.Status != "ready" || python.Version != "0.5.0" || python.Path != "/usr/bin/runtimeconditions-python-profiler" || python.Origin != "path" {
+		t.Fatalf("a Python profiler on PATH is ready without python on PATH: %+v", python)
+	}
+	rust := byLanguage(read(deps(&fakeRunner{version: rustVersion}, "rc-profiler-rust")), "rust")
+	if rust.Status != "ready" || rust.Version != "0.1.0" || rust.Path != "/usr/bin/rc-profiler-rust" || rust.Origin != "path" {
+		t.Fatalf("a Rust profiler on PATH is ready without cargo on PATH: %+v", rust)
+	}
+	if unreadable := byLanguage(read(deps(&fakeRunner{version: "not json"}, "rc-profiler-rust")), "rust"); unreadable.Status != "unreadable" ||
+		strings.Contains(unreadable.Detail, "cargo") {
+		t.Fatalf("a Rust profiler that cannot describe itself is not blamed on cargo: %+v", unreadable)
 	}
 	for status, d := range map[string]Dependencies{
 		"missing":         deps(&fakeRunner{}),
@@ -201,17 +221,19 @@ func TestPluginsListReportsEveryStatus(t *testing.T) {
 func TestPluginsListTextAndHelp(t *testing.T) {
 	code, out, _ := run(t, deps(&fakeRunner{version: readyVersion}, "rc-profiler-typescript", "node"), "plugins", "list")
 	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if code != 0 || len(lines) != 5 || !strings.HasPrefix(lines[0], "LANGUAGE") ||
+	if code != 0 || len(lines) != 6 || !strings.HasPrefix(lines[0], "LANGUAGE") ||
 		!slices.Equal(strings.Fields(lines[2]), []string{"typescript", "ready", "0.2.0", "/usr/bin/rc-profiler-typescript"}) ||
 		!slices.Equal(strings.Fields(lines[3]), []string{"java", "missing"}) ||
-		!slices.Equal(strings.Fields(lines[4]), []string{"python", "missing"}) {
+		!slices.Equal(strings.Fields(lines[4]), []string{"python", "missing"}) ||
+		!slices.Equal(strings.Fields(lines[5]), []string{"rust", "missing"}) {
 		t.Fatalf("code=%d %q", code, out)
 	}
 	if code, _, errOut := run(t, deps(&fakeRunner{}), "plugins", "list", "--output", "json"); code != 2 || !strings.Contains(errOut, "unsupported output format") {
 		t.Fatalf("code=%d %q", code, errOut)
 	}
 	code, out, _ = run(t, deps(&fakeRunner{}), "profile", "--help")
-	if code != 0 || !strings.Contains(out, "typescript") || !strings.Contains(out, "java") || !strings.Contains(out, "python") || !strings.Contains(out, "go ") {
+	if code != 0 || !strings.Contains(out, "typescript") || !strings.Contains(out, "java") || !strings.Contains(out, "python") ||
+		!strings.Contains(out, "rust") || !strings.Contains(out, "go ") {
 		t.Fatalf("profile help %q", out)
 	}
 }
@@ -300,6 +322,82 @@ func TestPythonAddOnForAnotherCoreSchemaIsNotRun(t *testing.T) {
 	runner := &fakeRunner{version: `{"name":"runtimeconditions-python-profiler","version":"0.4.0","coreSchemas":["0.3.0"]}`}
 	code, _, errOut := run(t, deps(runner, "runtimeconditions-python-profiler"), "profile", "python", "generate")
 	if code != 1 || !strings.Contains(errOut, "0.4.0") || len(runner.calls) != 0 {
+		t.Fatalf("code=%d %q calls=%+v", code, errOut, runner.calls)
+	}
+}
+
+func TestRustAddOnReceivesItsArgumentsUnchangedAndItsOutputPassesThrough(t *testing.T) {
+	runner := &fakeRunner{version: rustVersion, output: "runtimeconditions-common-integrations@0.1.0 https://example.com/x\n"}
+	args := []string{"verify-bindings", "--project=./svc", "--json", "--", "--odd", "a b", "--project", "again"}
+	code, out, errOut := run(t, deps(runner, "rc-profiler-rust"), append([]string{"profile", "rust"}, args...)...)
+	if code != 0 || out != runner.output || errOut != "" {
+		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
+	}
+	if len(runner.calls) != 1 || runner.calls[0].Path != "/usr/bin/rc-profiler-rust" || !slices.Equal(runner.calls[0].Args, args) {
+		t.Fatalf("calls: %+v", runner.calls)
+	}
+	if !slices.Contains(runner.calls[0].Env, "RC_COMMAND_PREFIX=rc profile rust") {
+		t.Fatalf("expected RC_COMMAND_PREFIX in env, got: %v", runner.calls[0].Env)
+	}
+}
+
+func TestRustAddOnExitStatusIsTheExitStatusOfRc(t *testing.T) {
+	runner := &fakeRunner{version: rustVersion, code: 2}
+	code, _, errOut := run(t, deps(runner, "rc-profiler-rust"), "profile", "rust", "generate")
+	if code != 2 || errOut != "" || len(runner.calls) != 1 {
+		t.Fatalf("code=%d err=%q calls=%d", code, errOut, len(runner.calls))
+	}
+}
+
+func TestRustAddOnFromTheOverrideIsRun(t *testing.T) {
+	runner := &fakeRunner{version: rustVersion}
+	d := deps(runner)
+	d.Finder.Getenv = func(name string) string {
+		if name == "RC_RUST_PROFILER" {
+			return "/opt/rust/rc-profiler-rust"
+		}
+		return ""
+	}
+	d.Finder.LookPath = func(name string) (string, error) {
+		switch name {
+		case "rc-profiler-rust":
+			return "/usr/bin/rc-profiler-rust", nil
+		case "/opt/rust/rc-profiler-rust":
+			return name, nil
+		}
+		return "", errors.New("not found")
+	}
+	code, _, errOut := run(t, d, "profile", "rust", "--version")
+	if code != 0 || errOut != "" || len(runner.calls) != 1 || runner.calls[0].Path != "/opt/rust/rc-profiler-rust" {
+		t.Fatalf("code=%d err=%q calls=%+v", code, errOut, runner.calls)
+	}
+}
+
+func TestRustAddOnThatIsNotInstalledSaysHowToGetIt(t *testing.T) {
+	runner := &fakeRunner{}
+	code, _, errOut := run(t, deps(runner, "cargo"), "profile", "rust", "verify-bindings")
+	if code != 1 || strings.Count(errOut, "rc:") != 1 || !strings.Contains(errOut, "Rust profiler is not installed") ||
+		!strings.Contains(errOut, "cargo install --locked --git https://github.com/runtimeconditions/rust-rc-profiler") ||
+		!strings.Contains(errOut, "RC_RUST_PROFILER") || strings.Contains(errOut, "Usage:") {
+		t.Fatalf("code=%d %q", code, errOut)
+	}
+	if len(runner.calls) != 0 {
+		t.Fatalf("the add-on ran: %+v", runner.calls)
+	}
+}
+
+func TestRustAddOnThatCannotDescribeItselfIsNotBlamedOnCargo(t *testing.T) {
+	runner := &fakeRunner{version: "0.1.0\n"}
+	code, _, errOut := run(t, deps(runner, "rc-profiler-rust"), "profile", "rust", "generate")
+	if code != 1 || strings.Contains(errOut, "needs cargo") || !strings.Contains(errOut, "did not print the expected JSON") || len(runner.calls) != 0 {
+		t.Fatalf("code=%d %q calls=%+v", code, errOut, runner.calls)
+	}
+}
+
+func TestRustAddOnForAnotherCoreSchemaIsNotRun(t *testing.T) {
+	runner := &fakeRunner{version: `{"name":"rc-profiler-rust","version":"0.1.0","coreSchemas":["0.3.0"]}`}
+	code, _, errOut := run(t, deps(runner, "rc-profiler-rust"), "profile", "rust", "generate")
+	if code != 1 || !strings.Contains(errOut, "targets 0.4.0") || !strings.Contains(errOut, "cargo install --locked --git") || len(runner.calls) != 0 {
 		t.Fatalf("code=%d %q calls=%+v", code, errOut, runner.calls)
 	}
 }

@@ -68,8 +68,20 @@ var Python = Language{
 	InstallHint: "brew install runtimeconditions/tools/rc-profiler-python, or pipx install runtimeconditions-profiler",
 }
 
+// Rust is the Rust profiler, a native executable built from github.com/runtimeconditions/rust-rc-profiler.
+// It runs cargo metadata on the project, with the cargo named by CARGO or cargo on PATH. It lists no runtime,
+// because it starts without cargo, cargo need not be on PATH when CARGO is set, and it says itself when cargo
+// cannot be started.
+var Rust = Language{
+	ID:          "rust",
+	Display:     "Rust",
+	Executables: []string{"rc-profiler-rust"},
+	OverrideEnv: "RC_RUST_PROFILER",
+	InstallHint: "cargo install --locked --git https://github.com/runtimeconditions/rust-rc-profiler",
+}
+
 // Languages returns the optional languages rc supports.
-func Languages() []Language { return []Language{TypeScript, Java, Python} }
+func Languages() []Language { return []Language{TypeScript, Java, Python, Rust} }
 
 // Finder looks up executables. Tests replace both functions.
 type Finder struct {
